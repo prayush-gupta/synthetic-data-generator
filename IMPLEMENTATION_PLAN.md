@@ -27,3 +27,5 @@ Keep local environments, caches, environment files and generated exports out of 
 - Replaced the summary table with one card per variable in dataset order. Preserve the separate row preview.
 - Both engines summarize numeric and date values with 49 frequency positions and up to seven observed order statistics. Draw smoothed curves and aligned min-to-max box plots locally. Use frequency bars for discrete labels and distinct/repeat counts for identifiers.
 - Check count totals, observed values, reproducibility and browser interactions.
+
+Published example workflow — Added offline-safe page metadata, a browser preview and a 400-row CSV with matching configuration. Verified repeat browser exports and 38 tests.

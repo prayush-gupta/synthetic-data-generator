@@ -1,16 +1,29 @@
 # Synthetic Data Generator
 
-Generate reproducible tabular datasets locally with a browser, Python or HTTP. No database, remote assets, external services or Risk Modeler installation are required.
+[Generate a dataset](https://prayush-gupta.github.io/synthetic-data-generator/) · [Python setup](#install-and-start) · [HTTP API](#http-api) · [All projects](https://prayush-gupta.github.io/)
 
-## GitHub Pages
+Create reproducible tabular test data with distributions, dependencies, targets and missing values. Use the browser for local CSV and JSON exports, or automate batches in Python.
 
-The ready-to-publish site lives in `docs/`. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/docs**, and save. Use the site URL shown in Pages after deployment. No build workflow or backend is needed. Only include public example data in the bundled templates.
+![Variable designer showing the retail credit template](docs/preview.png)
 
-The browser runs generation in a local Web Worker. Configuration imports, generated rows and downloads stay in the browser. The browser has its own seeded random stream and a smaller built-in pool of synthetic identities. Use the same engine and version when reproducing a dataset. Browser formulas support the documented arithmetic and function subset with a 120-token limit. Very large Poisson rates or binomial trial counts may require the Python version.
+## Try a credit portfolio
 
-For an offline preview from the repository root, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory docs` and open [the static app](http://127.0.0.1:8080/). Opening the HTML file directly can block workers and local fetches.
+Choose **Retail Credit Risk**, enter **400** rows and seed **42**, then select **Generate Dataset**. Review the event rate and export CSV. The [saved configuration](docs/examples/credit-400.json) and [example CSV](docs/examples/credit-400.csv) reproduce this walkthrough with 32 synthetic defaults.
 
-After editing `static/`, `templates/` or `schemas.py`, use the installed Python environment to run `python build_pages.py` and commit the regenerated files in `docs/`. Edit the browser engine and adapter directly in `docs/engine.js` and `docs/pages.js`. Run `python -m pytest` before publishing. The browser engine tests also run when Node.js 18+ is installed.
+| Customer_ID | Monthly_Income | DTI | Default_Flag |
+| --- | ---: | ---: | ---: |
+| C0000001 | 9531.54 | 0.3115 | 1 |
+| C0000002 | 2847.36 | 0.0826 | 0 |
+| C0000003 | 5270.42 | 0.4818 | 0 |
+| C0000004 | 4211.35 | 0.2162 | 0 |
+| C0000005 | 8783.99 | 0.3816 | 0 |
+
+DTI is a fraction of monthly income. A flag of 1 represents a generated default. These examples are illustrative. [Train and validate a baseline in Risk Modeler](https://github.com/prayush-gupta/Risk-Modeler/blob/main/docs/credit-walkthrough.md) or [inspect a separate saved demo](https://prayush-gupta.github.io/Risk-Modeler/).
+
+| Browser | Python and HTTP |
+| --- | --- |
+| No installation. Generation and downloads stay in the browser. | Local environment for scripts, batches and API calls. |
+| Web Worker with browser-specific seeded randomness and a compact identity pool. | Python random stream and Faker. Use the same version and engine for exact reproduction. |
 
 ## Install and start
 
@@ -102,3 +115,13 @@ Run `python -m pytest -q`. Tests include a 100,000-row generation, parser reject
 On macOS arm64 with Python 3.14.2, NumPy 2.5.5, pandas 3.1.2 and SciPy 1.18.1, three successive calls to generate with the credit template, 100,000 rows, 20 output columns and seed 42 took 0.213, 0.095 and 0.129 seconds. Median was 0.129 seconds. Peak process RSS was 158.2 MiB including imports, measured with resource.getrusage. The frame used 29.6 MiB according to memory_usage(deep=True). Actual default rate was 8.061%. Timing used perf_counter around generate only, deleting each frame between calls. Preview summaries, serialization, network transfer and browser rendering are excluded.
 
 Limits are 200,000 rows, 100 input variables and 5 million output cells. Generation and export are in memory. Long strings and concurrent requests increase memory use. Faker fields run per record and can take considerably longer. JSON uses pandas floating-point serialization with up to 15 decimal places. Exact output across package versions is not guaranteed. Use trusted configurations and import CSV text columns as text when opening in spreadsheet software.
+
+## Maintaining GitHub Pages
+
+The ready-to-publish site lives in `docs/`. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/docs**, and save. Use the site URL shown in Pages after deployment. No build workflow or backend is needed. Only include public example data in the bundled templates.
+
+The browser runs generation in a local Web Worker. Configuration imports, generated rows and downloads stay in the browser. The browser has its own seeded random stream and a smaller built-in pool of synthetic identities. Use the same engine and version when reproducing a dataset. Browser formulas support the documented arithmetic and function subset with a 120-token limit. Very large Poisson rates or binomial trial counts may require the Python version.
+
+For an offline preview from the repository root, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory docs` and open [the static app](http://127.0.0.1:8080/). Opening the HTML file directly can block workers and local fetches.
+
+After editing `static/`, `templates/` or `schemas.py`, use the installed Python environment to run `python build_pages.py` and commit the regenerated files in `docs/`. Edit the browser engine and adapter directly in `docs/engine.js` and `docs/pages.js`. Run `python -m pytest` before publishing. The browser engine tests also run when Node.js 18+ is installed.
