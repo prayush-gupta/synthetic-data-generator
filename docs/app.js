@@ -387,45 +387,82 @@ $("model").oninput = (e) => {
     }
   }
 };
-function show(summary = false) {
-  const rows = summary ? result.summary : result.preview;
-  const keys = summary
-    ? [
-        "name",
-        "type",
-        "missing",
-        "missing_pct",
-        "mean",
-        "std",
-        "min",
-        "25%",
-        "50%",
-        "75%",
-        "max",
-        "frequencies",
-      ]
-    : result.summary.map((x) => x.name);
-  const numeric = new Set(summary
-    ? keys.filter((key) => !["name", "type", "frequencies"].includes(key))
-    : result.summary.filter((column) =>
-        ["integer", "decimal", "derived", "binary", "regression"].includes(column.type)
-      ).map((column) => column.name));
-  const attr = (key) => numeric.has(key) ? ' class="numeric"' : "";
-  function cell(x) {
-    if (x == null) return summary ? "—" : "∅";
-    if (typeof x === "object")
-      return Object.entries(x)
-        .map(([k, v]) => esc(k) + " (" + v + ")")
-        .join(" · ");
-    return esc(summary && typeof x === "number" ? Number(x.toFixed(2)) : x);
+function distribution(s) {
+  const date = s.type === "date";
+  const fmt = (v) => date
+    ? new Date(Math.round(v) * 86400000).toISOString().slice(0, 10)
+    : v.toLocaleString(undefined, { maximumSignificantDigits: 6 });
+  const span = s.max - s.min;
+  const x = (v) => span ? 12 + 376 * ((v - s.min) / span) : 200;
+  // Smooth the full-column frequency counts, scaling each curve to its peak.
+  const density = (t) => s.bins.reduce((sum, n, i) =>
+    sum + n * Math.exp(-0.5 * ((t - i) / 1.5) ** 2), 0);
+  const heights = Array.from({ length: 193 }, (_, i) => density(i / 4));
+  const peak = Math.max(...heights);
+  const y = (h) => 104 - 90 * h / peak;
+  const line = heights.map((h, i) => (12 + 376 * i / 192) + "," + y(h)).join(" ");
+  const q1 = x(s["25%"]), q3 = x(s["75%"]), median = x(s["50%"]);
+  const marks = s.points.map((v) => {
+    const cy = span ? y(density(48 * ((v - s.min) / span))) : 56;
+    const label = "Observed value · " + (date ? fmt(v) : v);
+    return `<circle tabindex="0" role="img" aria-label="${label}" cx="${x(v)}" cy="${cy}" r="5"/>`;
+  }).join("");
+  const metrics = [["Min", s.min], ["Q1", s["25%"]], ["Median", s["50%"]], ["Q3", s["75%"]], ["Max", s.max]];
+  return `<svg viewBox="0 0 400 150" aria-label="Distribution and box plot">
+    <path d="M12 104H388" stroke="#dce3ed"/>
+    ${span ? `<polygon points="12,104 ${line} 388,104" fill="#e6efff"/>
+      <polyline points="${line}" fill="none" stroke="#245bd8" stroke-width="2"/>
+      <path d="M12 124v14m0 -7H388m0 -7v14" stroke="#385173"/>`
+      : '<path d="M200 56V104" stroke="#245bd8"/>'}
+    <rect x="${q1}" y="120" width="${q3 - q1}" height="22" rx="3" fill="#bcd4ff" stroke="#245bd8"/>
+    <path d="M${median} 118v26" stroke="#163c86" stroke-width="3"/>
+    ${marks}</svg>
+    <div class="quantiles">${metrics.map(([k,v]) => `<span>${k}<b>${fmt(v)}</b></span>`).join("")}</div>
+    <output>${!span ? "Constant value" : date ? "Dates rounded to the nearest day" :
+      "Mean " + fmt(s.mean) + " · Std. deviation " + (s.std == null ? "—" : fmt(s.std))}</output>`;
+}
+
+function summaryCard(s) {
+  const n = result.rows - s.missing;
+  let chart = "<p>All values are missing.</p>";
+  if (n && s.bins && !s.frequencies) chart = distribution(s);
+  else if (n) {
+    const counts = s.frequencies
+      ? Object.entries(s.frequencies).sort((a,b) => b[1] - a[1])
+      : [["Distinct values", s.distinct], ["Repeat occurrences", n - s.distinct]];
+    chart = '<div class="bars">' + counts.map(([key, count]) => {
+      const pct = 100 * count / n;
+      return `<div><span>${esc(key)}</span><b>${count.toLocaleString()} · ${+pct.toFixed(2)}%</b>
+        <meter min="0" max="${n}" value="${count}" aria-label="${esc(key)}"></meter></div>`;
+    }).join("") + "</div>";
   }
-  $("results").innerHTML =
-    `<div class="flex"><button id="sample" class="${summary ? "" : "accent"}">First ${result.preview.length} rows</button>
-    <button id="stats" class="${summary ? "accent" : ""}">Summary statistics</button></div>
-    <div class="scroll"><table><thead><tr>${keys.map((k) => "<th" + attr(k) + ">" + esc(summary && k === "missing_pct" ? "Missing %" : k) + "</th>").join("")}</tr></thead>
-    <tbody>${rows.map((row) => "<tr>" + keys.map((k) => "<td" + attr(k) + ">" + cell(row[k]) + "</td>").join("") + "</tr>").join("")}</tbody></table></div>`;
+  return `<article><h3>${esc(s.name)}</h3>
+    <p>${esc(cap(s.type))} · ${n.toLocaleString()} present · ${s.missing.toLocaleString()} missing (${+s.missing_pct.toFixed(2)}%)</p>
+    ${chart}</article>`;
+}
+
+function show(summary = false) {
+  const results = $("results");
+  results.innerHTML = `<div class="flex"><button id="sample" class="${summary ? "" : "accent"}">First ${result.preview.length} rows</button>
+    <button id="stats" class="${summary ? "accent" : ""}">Summary statistics</button></div><div id="view"></div>`;
   $("stats").onclick = () => show(true);
   $("sample").onclick = () => show();
+  if (summary) {
+    $("view").innerHTML = `<p class="legend">Hover, tap or focus a dot to inspect an observed value. Curves show smoothed frequencies. Boxes span the middle 50%, with a median line and whiskers to the minimum and maximum.</p>
+      <div id="charts">${result.summary.map(summaryCard).join("")}</div>`;
+    for (const dot of results.querySelectorAll("circle")) {
+      const output = dot.closest("article").querySelector("output");
+      const original = output.textContent;
+      dot.onmouseenter = dot.onfocus = dot.onclick = () => {
+        output.textContent = dot.getAttribute("aria-label");
+      };
+      dot.onmouseleave = dot.onblur = () => { output.textContent = original; };
+    }
+    return;
+  }
+  const attr = (s) => numeric(s) || ["binary", "regression"].includes(s.type) ? ' class="numeric"' : "";
+  $("view").innerHTML = `<div class="scroll"><table><thead><tr>${result.summary.map((s) => "<th" + attr(s) + ">" + esc(s.name) + "</th>").join("")}</tr></thead>
+    <tbody>${result.preview.map((row) => "<tr>" + result.summary.map((s) => "<td" + attr(s) + ">" + esc(row[s.name] ?? "∅") + "</td>").join("") + "</tr>").join("")}</tbody></table></div>`;
 }
 $("run").onclick = async () => {
   dirty();

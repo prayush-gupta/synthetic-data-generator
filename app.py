@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from typing import Literal
 
+import numpy as np
 import pandas as pd
 import uvicorn
 from fastapi import FastAPI, HTTPException, Response
@@ -65,8 +66,13 @@ def preview(config: Config):
             missing=int(s.isna().sum()),
             missing_pct=float(s.isna().mean() * 100),
         )
+        if kind in ("id", "identity"):
+            entry["distinct"] = int(s.nunique())
+        if kind == "date":
+            s = (s.dropna().to_numpy(dtype="datetime64[D]").astype(float))
+            s = pd.Series(s)
         if (
-            kind in ("integer", "decimal", "derived", "binary", "regression")
+            kind in ("integer", "decimal", "derived", "binary", "regression", "date")
             and s.count()
         ):
             entry.update(
@@ -76,6 +82,18 @@ def preview(config: Config):
                     if pd.notna(value)
                 }
             )
+            values = s.dropna().to_numpy(dtype=float)
+            low, high = entry["min"], entry["max"]
+            if high == low:
+                entry["bins"] = [len(values)]
+            else:
+                positions = (values - low) / (high - low)
+                entry["bins"] = np.bincount(
+                    np.floor(48 * positions + 0.5).astype(int), minlength=49
+                ).tolist()
+            entry["points"] = np.unique(np.quantile(
+                values, [0, .05, .2, .5, .8, .95, 1], method="lower"
+            )).tolist()
         if kind in ("categorical", "boolean", "binary"):
             entry["frequencies"] = {str(k): int(v) for k, v in s.value_counts().items()}
         summary.append(entry)

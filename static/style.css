@@ -411,3 +411,37 @@ input[data-key="weights"],
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+.legend { margin: 0 21px 14px; line-height: 1.6; }
+#charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 16px;
+  padding: 0 21px 21px;
+  font-variant-numeric: tabular-nums;
+}
+#charts article {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+#charts h3 { margin: 0 0 5px; font-size: 16px; }
+#charts svg { display: block; width: 100%; max-height: 245px; margin: 12px auto; }
+#charts circle { fill: #087c71; stroke: white; stroke-width: 2; cursor: pointer; }
+#charts circle:hover, #charts circle:focus { fill: #e56717; stroke: #71320a; outline: none; }
+.quantiles, .bars > div { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.quantiles { color: var(--muted); font-size: 12px; }
+.quantiles b { display: block; margin-top: 4px; color: var(--ink); }
+#charts output {
+  display: block;
+  background: #f3f7fc;
+  padding: 9px;
+  margin-top: 15px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.bars { margin-top: 20px; max-height: 245px; overflow: auto; font-size: 13px; }
+.bars meter { width: 100%; height: 16px; margin-bottom: 12px; }
+.bars meter::-webkit-meter-optimum-value { background: var(--blue); }

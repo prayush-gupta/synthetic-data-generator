@@ -497,8 +497,19 @@ function summarize({ name, type }, col) {
     missing,
     missing_pct: (100 * missing) / col.length,
   };
-  if (n && [...numericTypes, "binary", "regression"].includes(type)) {
+  if (["id", "identity"].includes(type)) stats.distinct = new Set(values).size;
+  if (type === "date") {
+    for (let i = 0; i < n; i++) values[i] = Date.parse(values[i]) / 86400000;
+  }
+  if (n && [...numericTypes, "binary", "regression", "date"].includes(type)) {
     values.sort((a, b) => a - b);
+    const span = values[n - 1] - values[0];
+    stats.bins = Array(span ? 49 : 1).fill(0);
+    for (const x of values)
+      stats.bins[span ? Math.round(48 * ((x - values[0]) / span)) : 0]++;
+    stats.points = [...new Set([0, .05, .2, .5, .8, .95, 1].map(
+      (q) => values[Math.floor(q * (n - 1))]
+    ))];
     const quantile = (q) => {
       const pos = q * (n - 1),
         base = Math.floor(pos);

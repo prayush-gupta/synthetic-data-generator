@@ -10,6 +10,10 @@ for (const template of Object.values(config.templates)) {
     assert.deepEqual(result, run(body));
     assert.notDeepEqual(result.preview, run({ ...body, seed: 123 }).preview);
     const keys = [...body.variables.map((v) => v.name), body.target.name];
+    for (const field of result.summary) {
+      if (field.bins)
+        assert.equal(field.bins.reduce((a,b) => a+b), body.rows - field.missing);
+    }
     assert.deepEqual(Object.keys(result.preview[0]), keys);
     const rows = JSON.parse(await run(body, "generate?format=json").text());
     assert.equal(rows.length, 500);

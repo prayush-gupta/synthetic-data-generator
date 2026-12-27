@@ -23,6 +23,11 @@ def test_api(name):
     assert result == client.post("/api/preview", json=saved).json()
     assert len(result["preview"]) == 100
     rows = client.post("/api/generate?format=json", json=c).json()
+    for field in result["summary"]:
+        if "bins" in field:
+            assert sum(field["bins"]) == len(rows) - field["missing"]
+            if field["type"] != "date":
+                assert set(field["points"]) <= {row[field["name"]] for row in rows}
     assert rows[:100] == result["preview"]
     csv_rows = list(
         csv.DictReader(io.StringIO(client.post("/api/generate", json=c).text))

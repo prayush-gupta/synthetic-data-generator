@@ -21,3 +21,9 @@ Keep local environments, caches, environment files and generated exports out of 
 - Added a static site in docs/ that shares the editor, JSON schema and templates with the Python app. Rebuild shared files with python build_pages.py.
 - Added a browser worker for validated seeded generation, formula parsing, targets, quality settings, previews, summaries and CSV/JSON downloads. Browser random streams and identity pools differ from Python.
 - Verified Chrome under a project subpath with only static files. Checked a 10,000-row credit dataset, summary and JSON export. Added automated checks for asset synchronization, both templates, repeatability, export order, regression, quality settings and invalid inputs.
+
+## Interactive summary statistics
+
+- Replaced the summary table with one card per variable in dataset order. Preserve the separate row preview.
+- Both engines summarize numeric and date values with 49 frequency positions and up to seven observed order statistics. Draw smoothed curves and aligned min-to-max box plots locally. Use frequency bars for discrete labels and distinct/repeat counts for identifiers.
+- Check count totals, observed values, reproducibility and browser interactions.
