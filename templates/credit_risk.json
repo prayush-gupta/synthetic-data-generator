@@ -1,0 +1,31 @@
+{
+  "name":"Retail Credit Risk","rows":10000,"seed":42,
+  "variables":[
+    {"name":"Customer_ID","type":"id","prefix":"C","width":7},
+    {"name":"Application_Date","type":"date","start":"2023-01-01","end":"2025-12-31"},
+    {"name":"Age","type":"integer","distribution":"normal","mean":40,"sd":11,"minimum":21,"maximum":70},
+    {"name":"Employment_Type","type":"categorical","categories":["Salaried","Self-employed","Contract"],"weights":[0.65,0.22,0.13]},
+    {"name":"Employment_Tenure","type":"derived","expression":"(Age-18) * where(Employment_Type == 'Contract', 0.18, 0.42)","minimum":0,"maximum":30,"precision":0},
+    {"name":"Monthly_Income","type":"decimal","distribution":"lognormal","mean":8.6,"sd":0.55,"minimum":1200,"maximum":50000},
+    {"name":"Loan_Amount","type":"derived","expression":"Monthly_Income * where(Employment_Type == 'Contract', 4, 6)","noise":6000,"minimum":2000,"maximum":200000},
+    {"name":"Loan_Tenure_Months","type":"integer","minimum":24,"maximum":72},
+    {"name":"Previous_Delinquencies","type":"integer","distribution":"poisson","rate":0.38},
+    {"name":"Recent_Enquiries","type":"integer","distribution":"poisson","rate":1.4},
+    {"name":"Existing_Loans","type":"integer","distribution":"binomial","trials":6,"probability":0.28},
+    {"name":"Bureau_Score","type":"derived","expression":"735 - 42*Previous_Delinquencies - 9*Recent_Enquiries + Employment_Tenure","noise":52,"minimum":300,"maximum":850,"precision":0},
+    {"name":"Interest_Rate","type":"derived","expression":"9 + (700-Bureau_Score)*0.045","noise":1,"minimum":3,"maximum":28},
+    {"name":"Monthly_Installment","type":"derived","expression":"Loan_Amount * Interest_Rate/1200 / (1-exp(-Loan_Tenure_Months*log(1+Interest_Rate/1200)))"},
+    {"name":"Monthly_Obligations","type":"derived","expression":"Monthly_Installment + Existing_Loans*Monthly_Income*0.06"},
+    {"name":"DTI","type":"derived","expression":"Monthly_Obligations/Monthly_Income","precision":4},
+    {"name":"Credit_Limit","type":"derived","expression":"Monthly_Income*2.5","noise":2000,"minimum":1000},
+    {"name":"Outstanding_Balance","type":"derived","expression":"Credit_Limit * min(1, 0.1 + DTI + Previous_Delinquencies*0.08)"},
+    {"name":"Credit_Utilization","type":"derived","expression":"Outstanding_Balance/Credit_Limit","precision":4}
+  ],
+  "target":{"name":"Default_Flag","type":"binary","event_rate":8,"strength":"medium","predictors":{
+    "Age":{"direction":"negative","strength":"low"},
+    "Monthly_Income":{"direction":"negative","strength":"medium"},
+    "Bureau_Score":{"direction":"negative","strength":"high"},
+    "DTI":{"direction":"positive","strength":"high"},
+    "Previous_Delinquencies":{"direction":"positive","strength":"low"}
+  }}
+}

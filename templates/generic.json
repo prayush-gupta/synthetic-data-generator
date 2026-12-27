@@ -1,0 +1,14 @@
+{
+  "name":"Generic Machine Learning","rows":10000,"seed":42,
+  "variables":[
+    {"name":"Record_ID","type":"id"},
+    {"name":"Signal","type":"decimal","distribution":"normal"},
+    {"name":"Visits","type":"integer","distribution":"poisson","rate":4},
+    {"name":"Member","type":"boolean","probability":0.4},
+    {"name":"Segment","type":"categorical","categories":["North","Central","South"],"weights":[0.3,0.5,0.2]},
+    {"name":"Noise","type":"decimal","distribution":"uniform","minimum":-1,"maximum":1}
+  ],
+  "target":{"name":"Outcome","event_rate":30,"predictors":{
+    "Signal":{"strength":"high"},"Visits":{"direction":"negative"},"Member":{"strength":"low"}
+  }}
+}
