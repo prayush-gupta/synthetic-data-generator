@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Synthetic Data Generator</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="pages.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <svg style="display: none">
+      <defs>
+        <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+        <symbol id="import" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5" /></symbol>
+        <symbol id="reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7" /></symbol>
+        <symbol id="copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="13" rx="2" />
+          <path d="M5 16H3V3h12v2" />
+        </symbol>
+        <symbol id="trash" viewBox="0 0 24 24">
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+        </symbol>
+        <symbol id="edit" viewBox="0 0 24 24">
+          <path d="M4 7h5m5 0h6M4 17h10m5 0h1" />
+          <circle cx="11" cy="7" r="2.5" />
+          <circle cx="16" cy="17" r="2.5" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="wrap flex">
+        <h1>
+          <svg width="34" height="36" viewBox="0 0 36 36">
+            <path fill="#285de1" d="M1 10 18 1l17 9-17 9z" />
+            <path fill="#5986f7" d="m1 18 5-3 12 6 12-6 5 3-17 9z" />
+            <path fill="#2448ac" d="m1 26 5-3 12 6 12-6 5 3-17 9z" /></svg
+          >Synthetic Data Generator
+        </h1>
+        <button id="load">
+          <svg><use href="#import" /></svg>Import config
+        </button>
+        <input hidden id="file" type="file" accept=".json" />
+        <button id="store">
+          <svg><use href="#save" /></svg>Save config
+        </button>
+        <button id="run" class="primary">
+          <svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor" /></svg>Generate Dataset
+        </button>
+      </div>
+    </header>
+    <nav>
+      <div class="wrap flex">
+        <a href="#settings">Dataset Settings</a><a href="#variables">Variable Designer</a
+        ><a href="#target">Target Designer</a><a href="#preview">Preview &amp; Export</a>
+        <button id="restore">
+          <svg><use href="#reset" /></svg>Reset
+        </button>
+      </div>
+    </nav>
+    <div id="error" role="alert" hidden></div>
+    <main class="wrap">
+      <section id="settings">
+        <div class="flex heading"><h2>Dataset Settings</h2></div>
+        <div class="grid settings">
+          <label>Template<select id="template"></select></label>
+          <label>Dataset name<input id="name" /></label>
+          <label>Records<input id="rows" type="number" min="1" max="200000" /></label>
+          <label title="Reuse this number to reproduce the same dataset"
+            >Random seed ⓘ<input id="seed" type="number"
+          /></label>
+          <label title="Set missing values in the table and numeric outliers in each variable’s parameters. Duplicates replace rows after all other changes."
+            >Duplicate rows (%) ⓘ<input type="number" id="duplicates"
+          /></label>
+        </div>
+      </section>
+      <section id="variables">
+        <div class="flex heading">
+          <h2>Variable Designer <span id="count"></span></h2>
+          <button class="accent" id="add">＋ Add variable</button>
+        </div>
+        <div class="scroll">
+          <table class="design">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Variable name</th>
+                <th>Type</th>
+                <th>Distribution</th>
+                <th>Parameters</th>
+                <th>Missing %</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="target">
+        <div class="flex heading">
+          <h2>Target Designer</h2>
+          <label class="inline"><input type="checkbox" id="enable" /> Generate target</label>
+        </div>
+        <div id="model"></div>
+      </section>
+      <section id="preview">
+        <div class="flex heading">
+          <h2>Preview &amp; Export</h2>
+          <button id="csv">Download CSV</button><button id="json">Download JSON</button>
+        </div>
+        <div id="status" role="status"></div>
+        <div id="results"></div>
+      </section>
+    </main>
+  </body>
+</html>

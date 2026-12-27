@@ -15,3 +15,9 @@ Dataset Settings now shows Duplicate rows (%) immediately after Random seed, wit
 ## GitHub preparation
 
 Keep local environments, caches, environment files and generated exports out of version control. The bundled JSON templates remain tracked.
+
+## GitHub Pages
+
+- Added a static site in docs/ that shares the editor, JSON schema and templates with the Python app. Rebuild shared files with python build_pages.py.
+- Added a browser worker for validated seeded generation, formula parsing, targets, quality settings, previews, summaries and CSV/JSON downloads. Browser random streams and identity pools differ from Python.
+- Verified Chrome under a project subpath with only static files. Checked a 10,000-row credit dataset, summary and JSON export. Added automated checks for asset synchronization, both templates, repeatability, export order, regression, quality settings and invalid inputs.

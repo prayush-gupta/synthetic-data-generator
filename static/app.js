@@ -46,6 +46,7 @@ function error(e) {
 }
 $("error").onclick = () => ($("error").hidden = true);
 async function api(path, body, download = false) {
+  if (window.pagesApi) return window.pagesApi(path, body);
   const response = await fetch(
     "/api/" + path,
     body
@@ -185,7 +186,7 @@ function params(v) {
   } else {
     summary = v.provider ?? "name";
     fields.push(
-      label("Faker field", select("provider", ["name", "email", "city", "phone_number", "company"], summary)),
+      label("Identity field", select("provider", ["name", "email", "city", "phone_number", "company"], summary)),
     );
   }
   return { summary, fields: fields.join("") };
@@ -201,7 +202,7 @@ function render() {
           `<button title="${title}" aria-label="${title}" data-action="${action}" ${disabled ? "disabled" : ""}>${content}</button>`;
         return `<tr data-i="${i}"><td>${i + 1}</td><td>${input("name", v.name, "text")}</td>
       <td><div class="type ${v.type}">${select("type", types, v.type)}</div></td>
-      <td>${["integer", "decimal"].includes(v.type) ? select("distribution", dists, v.distribution ?? "uniform") : { categorical: "Weighted", date: "Uniform", derived: "Formula", boolean: "Bernoulli", identity: "Faker", id: "Sequential" }[v.type]}</td>
+      <td>${["integer", "decimal"].includes(v.type) ? select("distribution", dists, v.distribution ?? "uniform") : { categorical: "Weighted", date: "Uniform", derived: "Formula", boolean: "Bernoulli", identity: "Synthetic", id: "Sequential" }[v.type]}</td>
       <td><button class="param ${expanded === i ? "open" : ""}" data-action="edit" title="Edit parameters"><span>${esc(summary)}</span>${svg("edit")}</button></td>
       <td>${input("missing", v.missing ?? 0)}</td>
       <td><div class="actions">${button("up", "Move up", "↑", !i)}${button("down", "Move down", "↓", i === vars.length - 1)}${button("copy", "Duplicate", svg("copy"))}${button("delete", "Delete", svg("trash"))}</div></td></tr>

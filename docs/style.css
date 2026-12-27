@@ -1,0 +1,413 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #17263d;
+  --blue: #245bd8;
+  --line: #dce3ed;
+  --muted: #586880;
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+  background: #f4f6fa;
+  scroll-padding-top: 146px;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+.wrap {
+  width: min(1440px, 94%);
+  margin: auto;
+}
+.flex,
+h1,
+button,
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+header,
+nav {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 3;
+  border-bottom: 1px solid var(--line);
+}
+header .flex {
+  min-height: 74px;
+}
+nav {
+  top: 75px;
+  z-index: 2;
+}
+nav .flex {
+  gap: 30px;
+}
+nav a {
+  font-weight: 550;
+  text-decoration: none;
+  color: var(--muted);
+  padding: 16px 0;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+nav a.active,
+nav a:hover {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+h1 {
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  gap: 12px;
+}
+h1,
+h2 {
+  margin-right: auto;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #cfd8e5;
+  background: white;
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 550;
+  padding: 9px 14px;
+  font-size: 13px;
+  justify-content: center;
+  gap: 7px;
+}
+button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+button:hover,
+.accent {
+  background: #eff5ff;
+  color: var(--blue);
+  border-color: #b9cef9;
+}
+.accent:hover {
+  background: #dceaff;
+}
+.primary {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+  padding: 11px 18px;
+  margin-left: 6px;
+}
+.primary:hover {
+  color: white;
+  background: #1948b8;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#restore {
+  margin-left: auto;
+  border: none;
+  color: var(--muted);
+}
+main {
+  padding: 22px 0 80px;
+}
+section {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 3px #253d6705;
+  overflow: hidden;
+}
+.heading {
+  padding: 16px 21px;
+}
+#settings .heading {
+  padding: 19px 21px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 15px;
+  padding: 18px 21px;
+}
+.settings {
+  grid-template-columns: 1.15fr 1.15fr 0.75fr 0.75fr minmax(145px, 0.85fr);
+  gap: 22px;
+}
+input,
+select {
+  width: 100%;
+  height: 37px;
+}
+input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+}
+label {
+  display: block;
+  color: #40506a;
+  font-size: 13px;
+  font-weight: 550;
+}
+label input,
+label select {
+  display: block;
+  margin-top: 7px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink);
+}
+p,
+#status {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 13px;
+  text-align: left;
+}
+.design {
+  table-layout: fixed;
+  min-width: 995px;
+}
+.design th:nth-child(1) {
+  width: 46px;
+}
+.design th:nth-child(2) {
+  width: 21%;
+}
+.design th:nth-child(3) {
+  width: 16%;
+}
+.design th:nth-child(4) {
+  width: 15%;
+}
+.design th:nth-child(6) {
+  width: 100px;
+}
+.design th:nth-child(7) {
+  width: 138px;
+}
+td,
+th {
+  border-top: 1px solid #e4e9f1;
+  padding: 9px 12px;
+}
+th {
+  background: #f6f8fc;
+  font-size: 12px;
+  font-weight: 600;
+  color: #516179;
+  padding: 12px;
+}
+.design td {
+  padding: 7px 8px;
+}
+.design td:first-child {
+  color: #74839a;
+}
+td input,
+td select {
+  font-size: 13px;
+  height: 33px;
+  padding: 5px 7px;
+  border-color: #e0e6ef;
+}
+td input[type="text"] {
+  font-weight: 500;
+  border-color: transparent;
+  background: transparent;
+}
+td input:hover,
+select:hover {
+  border-color: #b8c5d8;
+}
+:focus-visible {
+  outline: 2px solid #84adff;
+}
+tbody tr:hover {
+  background: #fafcff;
+}
+.type {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.type select {
+  background: #f2f6ff;
+  color: #2857b4;
+  border-color: #e1e9fa;
+  font-weight: 550;
+}
+.type.categorical select,
+.type.boolean select {
+  color: #087567;
+  background: #ecfaf6;
+  border-color: #d6f1e9;
+}
+.type.derived select {
+  background: #f5f1ff;
+  color: #7049b3;
+  border-color: #e8ddff;
+}
+.type.id select,
+.type.date select {
+  background: #f4f6fa;
+  color: #506077;
+  border-color: #e4e9f1;
+}
+.actions {
+  display: flex;
+}
+.actions button,
+.param {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  color: #60718b;
+  font-size: 16px;
+}
+.actions button:hover,
+.param:hover,
+.open {
+  background: #edf4ff;
+  color: var(--blue);
+}
+.param {
+  font-size: 13px;
+  width: 100%;
+  display: flex;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.param span {
+  flex: 1;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.param svg {
+  color: var(--blue);
+}
+.expanded td {
+  background: #f5f8ff;
+  text-align: left !important;
+}
+.expanded select,
+.expanded input {
+  text-align: right;
+}
+.expanded .grid {
+  padding: 8px 14px;
+}
+.expanded p {
+  padding: 4px 14px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+#status {
+  padding: 0 21px 18px;
+}
+#results .scroll {
+  max-height: 480px;
+}
+#results th {
+  position: sticky;
+  top: 0;
+}
+#results .flex {
+  padding: 0 21px 12px;
+}
+#error {
+  position: sticky;
+  top: 126px;
+  z-index: 4;
+  background: #fff0ee;
+  color: #aa3024;
+  padding: 14px 4%;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 950px) {
+  header,
+  nav {
+    position: static;
+  }
+  .flex {
+    flex-wrap: wrap;
+  }
+  header .flex {
+    padding: 12px 0;
+  }
+  nav .flex {
+    gap: 12px;
+  }
+  .settings {
+    grid-template-columns: 1fr 1fr;
+  }
+  .scroll {
+    max-height: 65vh;
+  }
+  #error {
+    top: 0;
+  }
+  :root {
+    scroll-padding-top: 10px;
+  }
+  h1 {
+    width: 100%;
+  }
+  button {
+    padding: 8px;
+  }
+  .primary {
+    margin: 0;
+  }
+}
+.numeric,
+input[type="number"],
+input[data-key="weights"],
+.design th:first-child,
+.design th:nth-child(5),
+.design th:nth-child(6),
+.design tr:not(.expanded) > td:first-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

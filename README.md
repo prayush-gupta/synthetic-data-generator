@@ -2,6 +2,16 @@
 
 Generate reproducible tabular datasets locally with a browser, Python or HTTP. No database, remote assets, external services or Risk Modeler installation are required.
 
+## GitHub Pages
+
+The ready-to-publish site lives in `docs/`. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/docs**, and save. Use the site URL shown in Pages after deployment. No build workflow or backend is needed. Only include public example data in the bundled templates.
+
+The browser runs generation in a local Web Worker. Configuration imports, generated rows and downloads stay in the browser. The browser has its own seeded random stream and a smaller built-in pool of synthetic identities. Use the same engine and version when reproducing a dataset. Browser formulas support the documented arithmetic and function subset with a 120-token limit. Very large Poisson rates or binomial trial counts may require the Python version.
+
+For an offline preview from the repository root, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory docs` and open [the static app](http://127.0.0.1:8080/). Opening the HTML file directly can block workers and local fetches.
+
+After editing `static/`, `templates/` or `schemas.py`, use the installed Python environment to run `python build_pages.py` and commit the regenerated files in `docs/`. Edit the browser engine and adapter directly in `docs/engine.js` and `docs/pages.js`. Run `python -m pytest` before publishing. The browser engine tests also run when Node.js 18+ is installed.
+
 ## Install and start
 
 Use Python 3.11 or newer. From this directory on macOS or Linux run
